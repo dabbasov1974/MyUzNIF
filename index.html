@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>MyUzNIF</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --avesta: #2D35A8;
+    --avesta-dark: #1F2578;
+    --avesta-light: #E8EAFB;
+    --bg: #F2F3FC;
+    --card: #FFFFFF;
+    --border: #D8DBF5;
+    --muted: #5A607A;
+    --dark: #1A1D3A;
+    --up: #1B6B3A;
+    --up-bg: #E6F4ED;
+    --down: #8B1A1A;
+    --down-bg: #FAEAEA;
+    --neut: #5A607A;
+    --neut-bg: #EEEFF8;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Manrope', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 16px 12px 32px;
+  }
+
+  .container { width: 100%; max-width: 480px; }
+
+  /* P&L Banner */
+  .pnl-banner {
+    background: var(--avesta);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+  .pnl-banner::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  .pnl-label {
+    font-size: 12px;
+    color: rgba(255,255,255,0.55);
+    text-align: center;
+    margin-bottom: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-family: var(--mono);
+  }
+  .pnl-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .pnl-val {
+    font-family: var(--mono);
+    font-size: 19px;
+    font-weight: 800;
+    white-space: nowrap;
+    color: #7EEDB0;
+    transition: color 0.3s;
+  }
+  .pnl-val.down { color: #FFB3B3; }
+  .pnl-divider { width: 1px; background: rgba(255,255,255,0.18); height: 32px; flex-shrink: 0; }
+
+  /* Cards */
+  .cards { display: flex; gap: 10px; margin-bottom: 10px; }
+  .card {
+    flex: 1;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 15px;
+    transition: border-color 0.2s;
+  }
+  .card-ticker {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--avesta);
+    letter-spacing: 0.05em;
+    margin-bottom: 2px;
+  }
+  .card-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+  .card-price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    margin-bottom: 4px;
+  }
+  .card-currency { font-size: 14px; font-weight: 600; color: var(--muted); font-family: var(--mono); }
+  .card-price {
+    font-family: var(--mono);
+    font-size: 40px;
+    font-weight: 800;
+    color: var(--dark);
+    line-height: 1;
+    transition: color 0.3s;
+  }
+  .card-unit { font-size: 12px; color: var(--muted); margin-bottom: 12px; font-family: var(--mono); }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 5px;
+  }
+  .chip.up { background: var(--up-bg); color: var(--up); }
+  .chip.down { background: var(--down-bg); color: var(--down); }
+  .chip.neut { background: var(--neut-bg); color: var(--neut); }
+
+  /* Implied/Discount bar */
+  .mid-bar {
+    background: var(--avesta);
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .mid-label { font-size: 12px; color: rgba(255,255,255,0.55); margin-bottom: 3px; font-family: var(--mono); }
+  .mid-val { font-family: var(--mono); font-size: 22px; font-weight: 800; color: #fff; }
+  .mid-sub { font-size: 10px; color: rgba(255,255,255,0.45); margin-top: 2px; font-family: var(--mono); }
+  .mid-sep { width: 1px; background: rgba(255,255,255,0.18); align-self: stretch; margin: 0 12px; }
+  .disc-val { font-family: var(--mono); font-size: 22px; font-weight: 800; }
+  .disc-tag { font-size: 13px; font-weight: 700; font-family: var(--mono); margin-top: 3px; }
+
+  /* Analytics */
+  .analytics {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .analytics-title {
+    font-size: 10px;
+    color: var(--avesta);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 800;
+    font-family: var(--mono);
+    padding-bottom: 10px;
+    margin-bottom: 2px;
+    border-bottom: 2px solid var(--avesta);
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .row:last-child { border-bottom: none; }
+  .row-label { font-size: 13px; color: var(--muted); padding-right: 10px; }
+  .row-val { font-size: 14px; font-weight: 700; font-family: var(--mono); color: var(--dark); text-align: right; }
+  .row-sub { font-size: 11px; color: var(--muted); font-weight: 400; display: block; margin-top: 1px; }
+
+  /* Update button */
+  .update-btn {
+    width: 100%;
+    background: var(--avesta);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 15px;
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: opacity 0.2s, transform 0.1s;
+    -webkit-appearance: none;
+  }
+  .update-btn:active { transform: scale(0.98); opacity: 0.85; }
+  .update-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+  .spinner.active { display: block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding: 0 2px;
+  }
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+    margin-right: 6px;
+    flex-shrink: 0;
+  }
+  .status-dot.live { background: #1B6B3A; animation: pulse 2s infinite; }
+  .status-dot.err { background: #8B1A1A; }
+  @keyframes pulse {
+    0%,100%{box-shadow:0 0 0 0 rgba(27,107,58,0.4)}
+    50%{box-shadow:0 0 0 5px rgba(27,107,58,0)}
+  }
+  .status-text { font-size: 11px; color: var(--muted); font-family: var(--mono); display: flex; align-items: center; }
+  .update-time { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+
+  .error-box {
+    background: var(--down-bg);
+    border: 1px solid #f0c0c0;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--down);
+    margin-bottom: 10px;
+    line-height: 1.6;
+    display: none;
+  }
+
+  @keyframes flash { 0%{opacity:0.2} 100%{opacity:1} }
+  .flash { animation: flash 0.4s ease; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="pnl-banner">
+    <div class="pnl-label">Прибыль / убыток</div>
+    <div class="pnl-row">
+      <div class="pnl-val" id="pnlUZS">+UZS 19,441,006</div>
+      <div class="pnl-divider"></div>
+      <div class="pnl-val" id="pnlUSD">+$1,610</div>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-ticker">UZNF · TSE</div>
+      <div class="card-sub" id="shareSubLabel">акция · торги с 18 мая</div>
+      <div class="card-price-row">
+        <span class="card-currency">UZS</span>
+        <span class="card-price" id="sharePrice">4.65</span>
+      </div>
+      <div class="card-unit">за акцию</div>
+      <div class="chips">
+        <span class="chip neut" id="shareChg">0.00 UZS</span>
+        <span class="chip neut" id="sharePct">0.00%</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-ticker">UZNF · LSE</div>
+      <div class="card-sub">GDR · 1 = 64,700 акций</div>
+      <div class="card-price-row">
+        <span class="card-currency">$</span>
+        <span class="card-price" id="gdrPrice">26.01</span>
+      </div>
+      <div class="card-unit">за GDR</div>
+      <div class="chips">
+        <span class="chip" id="gdrChg">+1.01 USD</span>
+        <span class="chip" id="gdrPct">+4.04%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="mid-bar">
+    <div>
+      <div class="mid-label">Implied GDR price</div>
+      <div class="mid-val" id="impliedGDR">$24.9217</div>
+      <div class="mid-sub">цена акции × 64,700</div>
+    </div>
+    <div class="mid-sep"></div>
+    <div style="text-align:right">
+      <div class="mid-label">Local stock trades at</div>
+      <div class="disc-val" id="discVal" style="color:#FFB3B3">4.18%</div>
+      <div class="disc-tag" id="discTag" style="color:#FFB3B3">DISCOUNT</div>
+    </div>
+  </div>
+
+  <div class="analytics">
+    <div class="analytics-title">Аналитика</div>
+    <div class="row">
+      <span class="row-label">Курс UZS/USD (ЦБ РУз)</span>
+      <span class="row-val" id="fxRate">12,073.42 UZS<span class="row-sub" id="fxDate">на 14.05.2026 · cbu.uz</span></span>
+    </div>
+    <div class="row">
+      <span class="row-label">Цена приобретения</span>
+      <span class="row-val">4.41 UZS</span>
+    </div>
+    <div class="row">
+      <span class="row-label">Рост / падение</span>
+      <span class="row-val" id="pnlPct" style="color:#1B6B3A">+5.44%</span>
+    </div>
+    <div class="row">
+      <span class="row-label">Кол-во акций</span>
+      <span class="row-val">81,017,050</span>
+    </div>
+  </div>
+
+  <div class="error-box" id="errorBox"></div>
+
+  <button class="update-btn" id="updateBtn" onclick="updateAll()">
+    <div class="spinner" id="spinner"></div>
+    <span id="btnText">↻ ОБНОВИТЬ ДАННЫЕ</span>
+  </button>
+
+  <div class="status-bar">
+    <div class="status-text">
+      <div class="status-dot live" id="statusDot"></div>
+      <span id="statusText">данные на 14.05.2026</span>
+    </div>
+    <div class="update-time" id="updateTime"></div>
+  </div>
+
+</div>
+
+<script>
+const RATIO = 64700;
+const BUY_PRICE = 4.41;
+const SHARE_COUNT = 81017050;
+const SHARE_PRICE = 4.65; // TSE — обновится после 18 мая
+const SHARE_PREV = 4.65;
+
+let state = {
+  gdrPrice: 26.01,
+  gdrPrev: 25.00,
+  fxRate: 12073.42,
+  fxDate: "14.05.2026",
+  sharePrice: SHARE_PRICE,
+  sharePrev: SHARE_PREV,
+};
+
+function fmt(n, d=2) {
+  return isNaN(n) ? '—' : Number(n).toFixed(d);
+}
+
+function chipClass(val) {
+  return val > 0 ? 'chip up' : val < 0 ? 'chip down' : 'chip neut';
+}
+
+function render() {
+  const { gdrPrice, gdrPrev, fxRate, fxDate, sharePrice, sharePrev } = state;
+
+  const shareUSD = sharePrice / fxRate;
+  const impliedGDR = shareUSD * RATIO;
+  const premDisc = (impliedGDR - gdrPrice) / gdrPrice * 100;
+  const isPrem = premDisc >= 0;
+
+  const shareChg = sharePrice - sharePrev;
+  const sharePct = sharePrev > 0 ? (shareChg / sharePrev) * 100 : 0;
+  const gdrChg = gdrPrice - gdrPrev;
+  const gdrPct = gdrPrev > 0 ? (gdrChg / gdrPrev) * 100 : 0;
+
+  const pnlPct = (sharePrice - BUY_PRICE) / BUY_PRICE * 100;
+  const pnlUZS = (sharePrice - BUY_PRICE) * SHARE_COUNT;
+  const pnlUSD = pnlUZS / fxRate;
+  const pnlIsUp = pnlPct >= 0;
+  const sign = pnlIsUp ? '+' : '';
+  const gSign = gdrChg >= 0 ? '+' : '';
+  const sSign = shareChg >= 0 ? '+' : '';
+
+  // P&L
+  const pnlColor = pnlIsUp ? '' : ' down';
+  document.getElementById('pnlUZS').className = 'pnl-val' + pnlColor;
+  document.getElementById('pnlUSD').className = 'pnl-val' + pnlColor;
+  document.getElementById('pnlUZS').textContent = sign + 'UZS ' + Math.round(pnlUZS).toLocaleString('en-US');
+  document.getElementById('pnlUSD').textContent = sign + '$' + Math.round(pnlUSD).toLocaleString('en-US');
+
+  // Share card
+  document.getElementById('sharePrice').textContent = fmt(sharePrice);
+  const scEl = document.getElementById('shareChg');
+  scEl.className = chipClass(shareChg);
+  scEl.textContent = sSign + fmt(shareChg) + ' UZS';
+  const spEl = document.getElementById('sharePct');
+  spEl.className = chipClass(sharePct);
+  spEl.textContent = sSign + fmt(sharePct) + '%';
+
+  // GDR card
+  document.getElementById('gdrPrice').className = 'card-price flash';
+  document.getElementById('gdrPrice').textContent = fmt(gdrPrice);
+  const gcEl = document.getElementById('gdrChg');
+  gcEl.className = chipClass(gdrChg);
+  gcEl.textContent = gSign + fmt(gdrChg) + ' USD';
+  const gpEl = document.getElementById('gdrPct');
+  gpEl.className = chipClass(gdrPct);
+  gpEl.textContent = gSign + fmt(gdrPct) + '%';
+
+  // Mid bar
+  document.getElementById('impliedGDR').textContent = '$' + fmt(impliedGDR, 4);
+  const dColor = isPrem ? '#7EEDB0' : '#FFB3B3';
+  document.getElementById('discVal').style.color = dColor;
+  document.getElementById('discTag').style.color = dColor;
+  if (Math.abs(premDisc) < 0.01) {
+    document.getElementById('discVal').textContent = 'PARITY';
+    document.getElementById('discTag').textContent = '';
+  } else {
+    document.getElementById('discVal').textContent = Math.abs(premDisc).toFixed(2) + '%';
+    document.getElementById('discTag').textContent = isPrem ? 'PREMIUM' : 'DISCOUNT';
+  }
+
+  // Analytics
+  document.getElementById('fxRate').childNodes[0].textContent = fxRate.toLocaleString('en-US') + ' UZS';
+  document.getElementById('fxDate').textContent = 'на ' + fxDate + ' · cbu.uz';
+  const pEl = document.getElementById('pnlPct');
+  pEl.textContent = (pnlIsUp ? '+' : '') + fmt(pnlPct) + '%';
+  pEl.style.color = pnlIsUp ? '#1B6B3A' : '#8B1A1A';
+}
+
+async function fetchGDR() {
+  const ctrl1 = new AbortController();
+  setTimeout(() => ctrl1.abort(), 10000);
+  const url = 'https://www.bloomberg.com/quote/UZNF:LI';
+  const proxy = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
+  const r = await fetch(proxy, { signal: ctrl1.signal });
+  if (!r.ok) throw new Error('Bloomberg HTTP ' + r.status);
+  const html = await r.text();
+
+  // Ищем цену в HTML Bloomberg
+  const m = html.match(/"price"\s*:\s*([\d.]+)/);
+  if (m) return parseFloat(m[1]);
+
+  // Запасной вариант — ищем в meta или title
+  const m2 = html.match(/(\d{2,3}\.\d{2})/);
+  if (m2) return parseFloat(m2[1]);
+
+  throw new Error('цена не найдена в ответе');
+}
+
+async function fetchFX() {
+  // ЦБ РУз JSON API
+  const today = new Date();
+  const dd = String(today.getDate()).padStart(2,'0');
+  const mm = String(today.getMonth()+1).padStart(2,'0');
+  const yyyy = today.getFullYear();
+  const dateStr = dd + '.' + mm + '.' + yyyy;
+
+  const url = 'https://cbu.uz/ru/arkhiv-kursov-valyut/json/USD/' + yyyy + mm + dd + '/';
+  const ctrl2 = new AbortController();
+  setTimeout(() => ctrl2.abort(), 8000);
+  const proxy = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
+  const r = await fetch(proxy, { signal: ctrl2.signal });
+  if (!r.ok) throw new Error('CBU HTTP ' + r.status);
+  const data = await r.json();
+  if (data && data[0] && data[0].Rate) {
+    return { rate: parseFloat(data[0].Rate), date: dateStr };
+  }
+  throw new Error('курс не найден');
+}
+
+async function updateAll() {
+  const btn = document.getElementById('updateBtn');
+  const spinner = document.getElementById('spinner');
+  const btnText = document.getElementById('btnText');
+  const errBox = document.getElementById('errorBox');
+  const dot = document.getElementById('statusDot');
+  const statusText = document.getElementById('statusText');
+
+  btn.disabled = true;
+  spinner.classList.add('active');
+  btnText.textContent = 'ЗАГРУЗКА...';
+  errBox.style.display = 'none';
+  dot.className = 'status-dot';
+  statusText.textContent = 'обновление...';
+
+  const errors = [];
+  let gdrUpdated = false, fxUpdated = false;
+
+  // Fetch GDR
+  try {
+    statusText.textContent = 'Bloomberg UZNF:LI...';
+    const price = await fetchGDR();
+    if (price > 10 && price < 1000) {
+      state.gdrPrev = state.gdrPrice;
+      state.gdrPrice = price;
+      gdrUpdated = true;
+    } else {
+      throw new Error('подозрительная цена: ' + price);
+    }
+  } catch(e) {
+    errors.push('GDR: ' + e.message);
+  }
+
+  // Fetch FX
+  try {
+    statusText.textContent = 'ЦБ РУз курс...';
+    const { rate, date } = await fetchFX();
+    state.fxRate = rate;
+    state.fxDate = date;
+    fxUpdated = true;
+  } catch(e) {
+    errors.push('Курс ЦБ: ' + e.message);
+  }
+
+  render();
+
+  btn.disabled = false;
+  spinner.classList.remove('active');
+  btnText.textContent = '↻ ОБНОВИТЬ ДАННЫЕ';
+
+  const now = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  document.getElementById('updateTime').textContent = now;
+
+  if (errors.length === 0) {
+    dot.className = 'status-dot live';
+    statusText.textContent = 'данные обновлены';
+  } else {
+    dot.className = 'status-dot err';
+    statusText.textContent = 'частичное обновление';
+    errBox.style.display = 'block';
+    errBox.textContent = errors.join('\n');
+  }
+}
+
+// Первый рендер с последними известными данными
+render();
+</script>
+</body>
+</html>
